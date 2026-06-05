@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: customs_platform
+      POSTGRES_USER: customs_app
+      POSTGRES_PASSWORD: customs123
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: customs
+      RABBITMQ_DEFAULT_PASS: customs123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  elasticsearch:
+    image: elasticsearch:8.12.0
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+
+  hs-classification:
+    build: ./hs-classification-service
+    ports:
+      - "8000:8000"
+    environment:
+      - HS_REDIS_URL=redis://redis:6379/1
+      - HS_MODEL_NAME=paraphrase-multilingual-MiniLM-L12-v2
+    depends_on:
+      - redis
+
+volumes:
+  pgdata:
+  esdata:

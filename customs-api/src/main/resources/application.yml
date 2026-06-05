@@ -1,0 +1,90 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: customs-platform
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/customs_platform
+    username: customs_app
+    password: ${DB_PASSWORD:customs123}
+    hikari:
+      maximum-pool-size: 20
+      schema: public
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        multiTenancy: SCHEMA
+        default_schema: public
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:customs}
+    password: ${RABBITMQ_PASSWORD:customs123}
+    listener:
+      simple:
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+  elasticsearch:
+    uris: ${ES_URI:http://localhost:9200}
+    username: ${ES_USER:elastic}
+    password: ${ES_PASSWORD:}
+
+customs:
+  singlewindow:
+    url: https://swapp.singlewindow.cn
+    sandbox-url: https://ceb2.chinaport.gov.cn/ceb2grab/
+  certificate:
+    path: ${CUSTOMS_CERT_PATH:}
+    password: ${CUSTOMS_CERT_PASSWORD:}
+  callback:
+    ip-whitelist-enabled: ${CUSTOMS_CALLBACK_IP_WHITELIST_ENABLED:false}
+    ip-whitelist: ${CUSTOMS_CALLBACK_IP_WHITELIST:}
+    verify-signature: ${CUSTOMS_CALLBACK_VERIFY_SIGNATURE:false}
+    trusted-cert-path: ${CUSTOMS_CALLBACK_TRUSTED_CERT:}
+  hs-classification:
+    url: ${HS_CLASSIFICATION_URL:http://localhost:8000}
+    accuracy-threshold: ${HS_ACCURACY_THRESHOLD:0.85}
+    alert-window-hours: ${HS_ALERT_WINDOW_HOURS:24}
+    accuracy-check-interval-ms: ${HS_ACCURACY_CHECK_INTERVAL_MS:3600000}
+  exchange-rate:
+    url: ${EXCHANGE_RATE_URL:https://api.exchangerate-api.com/v4/latest/}
+    api-key: ${EXCHANGE_RATE_API_KEY:}
+    cache-ttl-hours: 4
+  tax-rate:
+    url: ${TAX_RATE_API_URL:}
+    api-key: ${TAX_RATE_API_KEY:}
+    cache-ttl-hours: 24
+  blockchain:
+    node-url: ${BLOCKCHAIN_NODE_URL:http://localhost:8545}
+    contract-address: ${BLOCKCHAIN_CONTRACT_ADDRESS:}
+    private-key: ${BLOCKCHAIN_PRIVATE_KEY:}
+    group-id: ${BLOCKCHAIN_GROUP_ID:1}
+    enabled: ${BLOCKCHAIN_ENABLED:false}
+    confirmation-poll-interval-ms: ${BLOCKCHAIN_POLL_INTERVAL_MS:30000}
+    retry-interval-ms: ${BLOCKCHAIN_RETRY_INTERVAL_MS:60000}
+
+jwt:
+  secret: ${JWT_SECRET:customs-platform-jwt-secret-key-must-be-at-least-256-bits}
+  expiration: 86400000
+
+logging:
+  level:
+    com.customs: DEBUG
+    org.hibernate.SQL: DEBUG
